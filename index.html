@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>看懂索書號與預行編目（CIP）：圖書館找書與主題解讀指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --button-secondary-border: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-container: #e4eef2;
+      --tertiary: #785008;
+      --tag-bg: #f5e6c4;
+      --highlight-gold-soft: #fdf3d1;
+      --error: #b42318;
+      --error-container: #fdeceb;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-container: #e3f0ea;
+      --warning: #785008;
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif TC', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --badge-radius: 2px;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --subtle-rule: 1px solid var(--outline-variant);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.1875rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1140px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose-narrow {
+      max-width: 65ch;
+    }
+
+    /* Dossier bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .dossier-meta .ascii-code {
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    /* Title block */
+    .hero-header {
+      padding-top: var(--space-sm);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--subtle-rule);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+      max-width: 24ch;
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      color: var(--secondary);
+      max-width: 58ch;
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Quick Jump Nav */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .jump-link:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Overview figure cards */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .figure-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .figure-tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+
+    .figure-desc {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Section framing */
+    .narrative-section {
+      padding-top: var(--space-lg);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      letter-spacing: var(--heading-tracking);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-deck {
+      font-weight: 600;
+      color: var(--secondary);
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      margin-bottom: var(--space-lg);
+      max-width: 60ch;
+    }
+
+    /* Two-column editorial grid */
+    .editorial-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-bottom: var(--space-lg);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+
+    .aside-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .aside-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.65;
+    }
+
+    .aside-list li + li {
+      margin-top: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--button-secondary-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .btn-secondary[aria-pressed="true"],
+    .btn-chip[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Section 01: CCL 10-class interactive grid */
+    .ccl-explorer {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .ccl-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--subtle-rule);
+    }
+
+    .ccl-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .ccl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .ccl-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .ccl-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+
+    .ccl-btn[aria-pressed="true"] {
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+      box-shadow: inset 3px 0 0 var(--secondary);
+    }
+
+    .ccl-code {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .ccl-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+
+    .ccl-detail {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .ccl-rhyme {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      margin-bottom: var(--space-md);
+    }
+
+    .ccl-detail-title {
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .ccl-sublist {
+      margin: var(--space-md) 0 0;
+      padding: var(--space-md) 0 0;
+      border-top: var(--subtle-rule);
+      font-size: 0.9375rem;
+    }
+
+    .ccl-example-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+
+    /* Hierarchy & Subdivision strip */
+    .hierarchy-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .hierarchy-step {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .hierarchy-step .step-code {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hierarchy-step h4 {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    .hierarchy-step p {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* Section 02: Interactive Call Number Dissector */
+    .dissector-shell {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .dissector-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--subtle-rule);
+      margin-bottom: var(--space-lg);
+    }
+
+    .dissector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .spine-stage {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .book-spine-model {
+      width: 100%;
+      max-width: 220px;
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      padding: var(--space-lg) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-lg);
+      border-left: 6px solid var(--primary);
+    }
+
+    .spine-book-title {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.45;
+      color: var(--on-primary);
+    }
+
+    .call-label-sticker {
+      width: 100%;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .sticker-header {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+      border-bottom: var(--subtle-rule);
+      padding-bottom: var(--space-2xs);
+      margin-bottom: var(--space-2xs);
+    }
+
+    .sticker-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2xs);
+      min-height: 36px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      line-height: 1.2;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 38px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      border-color: var(--secondary);
+      background: var(--secondary-container);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .seg-btn.is-aux {
+      font-size: 0.9375rem;
+    }
+
+    .dissector-inspector {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .inspector-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .inspector-code {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inspector-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.375rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .inspector-rule-box {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      margin-top: var(--space-md);
+    }
+
+    .segment-pills-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .seg-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .seg-pill:hover {
+      background: var(--surface-container);
+    }
+
+    .seg-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Section 03: Author Number & Shelving Logic */
+    .rule-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+
+    .stroke-table, .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      background: var(--surface-container-low);
+    }
+
+    .stroke-table th,
+    .stroke-table td,
+    .data-table th,
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: var(--subtle-rule);
+      vertical-align: top;
+    }
+
+    .stroke-table thead th,
+    .data-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      border-bottom: var(--section-rule);
+      background: var(--surface-container);
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* Interactive Shelving Lab */
+    .shelving-lab {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .shelf-visual {
+      background: var(--surface-container);
+      border-bottom: 6px solid var(--outline);
+      border-radius: var(--rounded-lg) var(--rounded-lg) 0 0;
+      padding: var(--space-lg) var(--space-md) 0;
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+
+    .shelf-books-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .shelf-book {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-bottom: 0;
+      border-radius: var(--rounded) var(--rounded) 0 0;
+      padding: var(--space-md) var(--space-sm) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 196px;
+      border-top: 4px solid var(--data-1);
+    }
+
+    .shelf-book.accent-2 {
+      border-top-color: var(--data-2);
+    }
+
+    .shelf-book.accent-3 {
+      border-top-color: var(--data-3);
+    }
+
+    .shelf-book.accent-4 {
+      border-top-color: var(--data-4);
+    }
+
+    .shelf-order-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .shelf-book-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      margin-bottom: var(--space-xs);
+    }
+
+    .shelf-book-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+    }
+
+    .shelf-call-box {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--badge-radius);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .shelf-call-highlight {
+      background: var(--highlight-gold-soft);
+      color: var(--on-surface);
+      padding: 0 var(--space-2xs);
+      border-radius: var(--badge-radius);
+    }
+
+    .shelving-explanation {
+      background: var(--secondary-container);
+      border-left: 4px solid var(--secondary);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+    }
+
+    /* Section 04: Interactive CIP Decoder */
+    .cip-lab {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .cip-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .cip-page-mock {
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      font-size: 0.9375rem;
+    }
+
+    .cip-box-header {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .cip-field-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+      line-height: 1.55;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .cip-field-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .cip-field-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+
+    .cip-field-btn[aria-pressed="true"] {
+      background: var(--highlight-gold-soft);
+      border-color: var(--outline);
+      box-shadow: inset 3px 0 0 var(--primary-container);
+    }
+
+    .cip-field-tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-right: var(--space-xs);
+    }
+
+    .cip-callout-panel {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+
+    /* Comparison Mystery Card */
+    .mystery-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .mystery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .book-compare-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .book-compare-card h4 {
+      font-size: 1.125rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .mystery-answer {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--positive-container);
+      border-left: 4px solid var(--positive);
+      color: var(--on-surface);
+      display: none;
+    }
+
+    .mystery-answer.is-visible {
+      display: block;
+    }
+
+    /* Section 05: Quiz */
+    .quiz-shell {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .quiz-item {
+      border-bottom: var(--subtle-rule);
+      padding-bottom: var(--space-lg);
+    }
+
+    .quiz-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .quiz-question {
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin-bottom: var(--space-sm);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-opt-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .quiz-feedback {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      display: none;
+    }
+
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background: var(--positive-container);
+      border-left: 3px solid var(--positive);
+    }
+
+    .quiz-feedback.wrong {
+      background: var(--error-container);
+      border-left: 3px solid var(--error);
+    }
+
+    .quiz-summary {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--section-rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Collapsible details */
+    details.inline-note {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    details.inline-note summary {
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      color: var(--secondary);
+    }
+
+    details.inline-note .details-body {
+      padding-top: var(--space-sm);
+      border-top: var(--subtle-rule);
+      margin-top: var(--space-sm);
+      font-size: 0.9375rem;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.7;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .editorial-split,
+      .ccl-layout,
+      .dissector-grid,
+      .cip-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .ccl-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dissector-shell,
+      .ccl-explorer,
+      .shelving-lab,
+      .cip-lab,
+      .quiz-shell {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- Opening Header -->
+    <header class="hero-header">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">READER GUIDE</span>
+          <span class="dossier-meta">圖書館館藏定位與書目識讀 · <span class="ascii-code">CCL / CIP</span></span>
+        </div>
+        <span class="dossier-meta">閱讀時間約 <span class="mono-num">6</span> 分鐘 · 含 <span class="mono-num">4</span> 組互動練習</span>
+      </div>
+
+      <h1 class="hero-title">看懂索書號與預行編目（CIP）：走進圖書館不再迷路的找書地圖</h1>
+      <p class="standfirst">
+        書背上的白色貼紙與版權頁上的編目方框，其實是整座圖書館的空間座標。只要掌握「特藏號、分類號、同類書區分號」與「CIP 主題詞」，就能從書架到目錄精準找對每一本書。
+      </p>
+
+      <nav class="jump-nav" aria-label="章節快速導覽">
+        <a class="jump-link" href="#sec-classification"><span class="index-num">01</span> 中文圖書分類法與類號組成</a>
+        <a class="jump-link" href="#sec-call-number"><span class="index-num">02</span> 索書號六大要素互動解剖</a>
+        <a class="jump-link" href="#sec-shelving"><span class="index-num">03</span> 作者號取號與傳記排架邏輯</a>
+        <a class="jump-link" href="#sec-cip"><span class="index-num">04</span> 預行編目（CIP）與查詢應用</a>
+        <a class="jump-link" href="#sec-quiz"><span class="index-num">05</span> 實戰小測驗</a>
+      </nav>
+
+      <div class="overview-grid">
+        <article class="figure-card">
+          <div class="figure-card-head">
+            <span class="index-num">01 / 館藏唯一門牌</span>
+            <span class="figure-tag">索書號 Call Number</span>
+          </div>
+          <div class="figure-value">分類號 ＋ 區分號</div>
+          <p class="figure-desc">決定每一冊圖書在書架上的絕對順序，讓讀者能依號碼「按圖索驥」直接找到書本位置。</p>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-card-head">
+            <span class="index-num">02 / 知識十大門類</span>
+            <span class="figure-tag">中圖法 CCL</span>
+          </div>
+          <div class="figure-value">000 — 999.9</div>
+          <p class="figure-desc">1929 年劉國鈞仿杜威十進分類法編訂，2007 年正名為《中文圖書分類法》，由國家圖書館常設維護。</p>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-card-head">
+            <span class="index-num">03 / 新書知識身分證</span>
+            <span class="figure-tag">預行編目 CIP</span>
+          </div>
+          <div class="figure-value">版權頁標準書目</div>
+          <p class="figure-desc">出版前由國家圖書館預先編目，直接標示建議分類號、主題詞（如 CST、SHTB）與 ISBN。</p>
+        </article>
+      </div>
+    </header>
+
+    <!-- Section 01: Classification & CCL -->
+    <section id="sec-classification" class="narrative-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">01 · 分類邏輯</span>
+          <span class="dossier-meta">《中文圖書分類法》基本架構</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading">為什麼圖書館要先分析主題，再給每本書「分類號」？</h2>
+      <p class="section-deck">分類的核心原則是「同其所同、異其所異」——讓相同主題的書聚在一起，相關學科排在鄰近書架，讀者才能「即類求書」。</p>
+
+      <div class="editorial-split">
+        <div>
+          <p>
+            當一本新書進到圖書館，館員首先會進行<strong>主題分析（Subject Analysis）</strong>：透過書名、副題名、目次、序跋、正文與參考書目等線索，辨識作品真正的知識內容，並為它指定一個主導的學科位置。
+          </p>
+          <p>
+            台灣絕大多數公共圖書館與大專院校圖書館，中文圖書都採用<strong>《中文圖書分類法》（CCL）</strong>。這套階層式分類法將人類知識切分為從 <code>000</code> 到 <code>900</code> 的十大類，再一路往下細分；當分類號超過三位數時，會在<strong>第三位與第四位數字之間加上一個圓點（.）</strong>，方便人眼閱讀。
+          </p>
+        </div>
+
+        <aside class="aside-box">
+          <div class="aside-title">圖書分類的四項基本目的</div>
+          <ul class="aside-list">
+            <li>便於讀者<strong>「即類求書」</strong>，不必背書名也能逛架找主題。</li>
+            <li>將<strong>同類書置於一處</strong>，比較同一主題的不同著作。</li>
+            <li>將<strong>性質相關的書置於鄰近</strong>，擴大閱讀延伸線索。</li>
+            <li>方便館員進行<strong>排架、取書與還書</strong>等日常管理。</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- Interactive CCL 10-Class Explorer -->
+      <div class="ccl-explorer">
+        <div class="ccl-header">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 700;">《中文圖書分類法》十大類互動探索與口訣</h3>
+            <p style="margin: var(--space-xs) 0 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+              點選下方任一大類，查看記憶口訣、涵蓋學科與細分實例。
+            </p>
+          </div>
+          <span class="index-num">點擊大類按鈕切換說明</span>
+        </div>
+
+        <div class="ccl-layout">
+          <div class="ccl-grid" role="group" aria-label="中文圖書分類法十大類">
+            <button type="button" class="ccl-btn" data-ccl="000" aria-pressed="true" onclick="selectCclClass('000')">
+              <span class="ccl-code">000</span>
+              <span class="ccl-name">總類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="100" aria-pressed="false" onclick="selectCclClass('100')">
+              <span class="ccl-code">100</span>
+              <span class="ccl-name">哲學類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="200" aria-pressed="false" onclick="selectCclClass('200')">
+              <span class="ccl-code">200</span>
+              <span class="ccl-name">宗教類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="300" aria-pressed="false" onclick="selectCclClass('300')">
+              <span class="ccl-code">300</span>
+              <span class="ccl-name">科學類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="400" aria-pressed="false" onclick="selectCclClass('400')">
+              <span class="ccl-code">400</span>
+              <span class="ccl-name">應用科學類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="500" aria-pressed="false" onclick="selectCclClass('500')">
+              <span class="ccl-code">500</span>
+              <span class="ccl-name">社會科學類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="600" aria-pressed="false" onclick="selectCclClass('600')">
+              <span class="ccl-code">600</span>
+              <span class="ccl-name">史地類（中國）</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="700" aria-pressed="false" onclick="selectCclClass('700')">
+              <span class="ccl-code">700</span>
+              <span class="ccl-name">史地類（世界）</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="800" aria-pressed="false" onclick="selectCclClass('800')">
+              <span class="ccl-code">800</span>
+              <span class="ccl-name">語文類</span>
+            </button>
+            <button type="button" class="ccl-btn" data-ccl="900" aria-pressed="false" onclick="selectCclClass('900')">
+              <span class="ccl-code">900</span>
+              <span class="ccl-name">藝術類</span>
+            </button>
+          </div>
+
+          <div class="ccl-detail" id="ccl-detail-panel" aria-live="polite">
+            <span class="ccl-rhyme" id="ccl-rhyme">0呀0 林林總總是總類</span>
+            <h4 class="ccl-detail-title" id="ccl-detail-title">000 總類</h4>
+            <p id="ccl-detail-desc" style="font-size: 0.9375rem;">
+              涵蓋無法單獨歸入某一學科的綜合性圖書，包括圖書目錄學、百科全書、一般期刊、叢書與國學概論等。
+            </p>
+            <div class="ccl-sublist">
+              <div style="font-weight: 600; font-size: 0.875rem; color: var(--on-surface-variant);">細分與組配實例</div>
+              <div class="ccl-example-pill" id="ccl-detail-example">000 基本大綱 → 040 百科全書類</div>
+            </div>
+          </div>
+        </div>
+
+        <details class="inline-note">
+          <summary>進階知識：分類號是怎麼一步步「組裝」出來的？（簡表、綱目表與複分表減 0 規則）</summary>
+          <div class="details-body">
+            <p>
+              館員查表時會依序經歷四個層級：<strong>基本大綱（000–900）→ 簡表（000–990）→ 綱目表（000–999）→ 詳表（000–999.9）</strong>。若需要標示書籍的形式或地區（如期刊、叢書、小說），還可加上「複分表（附表）」（注意：複分號碼不可單獨使用，須配合主表類號）。
+            </p>
+            <div class="hierarchy-strip">
+              <div class="hierarchy-step">
+                <div class="step-code">410 + 05 = 410.5</div>
+                <h4>去掉一個 0</h4>
+                <p>醫學類號 <code>410</code> 加上總論複分 <code>05</code>（期刊），省略一個 0 成為「醫學期刊」<code>410.5</code>。</p>
+              </div>
+              <div class="hierarchy-step">
+                <div class="step-code">440 + 05 = 440.05</div>
+                <h4>保留一個 0</h4>
+                <p>工程學 <code>440</code> 加上期刊 <code>05</code>，因 <code>440.5</code> 已有指定類號，須保留 0 寫作 <code>440.05</code>。</p>
+              </div>
+              <div class="hierarchy-step">
+                <div class="step-code">610 + 08 = 618</div>
+                <h4>去掉兩個 0</h4>
+                <p>中國歷史 <code>610</code> 加上叢書 <code>08</code>，依附表規範去掉兩個 0 合併為 <code>618</code>。</p>
+              </div>
+              <div class="hierarchy-step">
+                <div class="step-code">876 → 876.5708</div>
+                <h4>仿分加複分</h4>
+                <p>法國文學 <code>876</code> 仿英國文學加小說 <code>.57</code>，再加總論叢書 <code>08</code>，成法國小說叢書 <code>876.5708</code>。</p>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 02: Interactive Call Number Dissector -->
+    <section id="sec-call-number" class="narrative-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">02 · 索書號結構</span>
+          <span class="dossier-meta">書標上的每一行代表什麼意思？</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading">拆解索書號：從「特藏號」到「複本號」的完整定位系統</h2>
+      <p class="section-deck">多數人只注意到分類號，但真正讓同一類架上幾十本書井然有序排隊的，是後面的「同類書區分號」與「輔助區分號」。</p>
+
+      <p class="prose-narrow">
+        在圖書館書脊下方或館藏查詢畫面中，一組完整的索書號通常由上而下分成數行。點擊下方互動書標中的任一區塊（或切換不同書籍範例），即可逐層檢視每個符號的作用與標點規則。
+      </p>
+
+      <div class="dissector-shell">
+        <div class="dissector-toolbar">
+          <div>
+            <span class="index-num" style="display: block; margin-bottom: var(--space-xs);">選擇書標範例（PRESET）</span>
+            <div class="btn-row" role="group" aria-label="切換索書號範例">
+              <button type="button" class="btn btn-secondary" data-preset="full" aria-pressed="true" onclick="loadCallPreset('full')">完整六層結構範例</button>
+              <button type="button" class="btn btn-secondary" data-preset="death" aria-pressed="false" onclick="loadCallPreset('death')">《生死學十四講》實例</button>
+              <button type="button" class="btn btn-secondary" data-preset="series" aria-pressed="false" onclick="loadCallPreset('series')">套書分卷實例</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="stepCallSegment(-1)" id="btn-prev-seg">上一要素</button>
+            <button type="button" class="btn btn-primary" onclick="stepCallSegment(1)" id="btn-next-seg">下一要素</button>
+          </div>
+        </div>
+
+        <div class="dissector-grid">
+          <div class="spine-stage">
+            <div class="book-spine-model" aria-label="圖書書脊與書標模擬">
+              <div class="spine-book-title" id="spine-book-title">參考工具書完整索書號示範</div>
+              <div class="call-label-sticker">
+                <div class="sticker-header">LIBRARY CALL NUMBER 書標</div>
+                <div class="sticker-line" id="sticker-lines-container"></div>
+              </div>
+            </div>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); text-align: center; margin: 0;">
+              點選書標內的任一色塊，查看對應要素說明
+            </p>
+          </div>
+
+          <div class="dissector-inspector">
+            <div class="segment-pills-nav" id="segment-pills-nav" role="group" aria-label="索書號要素列表"></div>
+
+            <div class="inspector-card" id="inspector-card" aria-live="polite">
+              <div class="inspector-meta">
+                <span class="inspector-code" id="insp-code">R</span>
+                <span class="figure-tag" id="insp-layer">特藏區分層</span>
+              </div>
+              <h3 class="inspector-name" id="insp-name">特藏號（Special Collection）</h3>
+              <p id="insp-desc" style="margin-bottom: 0;"></p>
+              <div class="inspector-rule-box" id="insp-rule"></div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>符號 / 位置</th>
+                    <th>要素名稱</th>
+                    <th>核心用途</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-num">R, M, P…</td>
+                    <td><strong>特藏號</strong></td>
+                    <td>標示特定館藏區（如 R 參考書），可依國家圖書館特藏符號一覽表判定位置。</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-num">569.833</td>
+                    <td><strong>分類號</strong></td>
+                    <td>依《中文圖書分類法》界定該書的知識學科主題。</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-num">8654</td>
+                    <td><strong>作者號</strong></td>
+                    <td>同類書區分號的主體，依著者（或傳記被傳者）姓名取碼。</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-num">:2</td>
+                    <td><strong>作者區分號</strong></td>
+                    <td>以冒號 <code>:</code> 開頭，區分同一分類下「不同作者但作者號相同」的著作。</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-num">-4</td>
+                    <td><strong>作品號</strong></td>
+                    <td>以槓號 <code>-</code> 開頭，區分同一作者在同分類下的「不同作品」。</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-num">2006 / v.8 / c.2</td>
+                    <td><strong>輔助區分號</strong></td>
+                    <td>依序標示<strong>年代號（版次）</strong>、<strong>冊次號（卷次 v. / pt.）</strong>與<strong>複本號（部次 c.）</strong>。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Author Number & Shelving Logic -->
+    <section id="sec-shelving" class="narrative-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">03 · 作者號與排架邏輯</span>
+          <span class="dossier-meta">撞號怎麼排？傳記為什麼要看「主角」？</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading">作者號怎麼算？還有最容易讓讀者找錯架的「傳記排架法則」</h2>
+      <p class="section-deck">知道分類號只能走到對的書櫃，看懂作者號與特殊排架規則，才能在同櫃上幾十本書中一眼鎖定目標。</p>
+
+      <div class="rule-cards-grid">
+        <article class="figure-card">
+          <div class="figure-card-head">
+            <span class="index-num">取碼法 A · 國家圖書館常用</span>
+            <span class="figure-tag">首尾五筆檢字法</span>
+          </div>
+          <h3 style="font-size: 1.25rem; margin-bottom: var(--space-sm);">時代號 ＋ 楷書首尾五筆號碼</h3>
+          <p style="font-size: 0.9375rem;">
+            由一位「著者時代號」加上姓名的「首尾五筆號碼」構成（筆畫代碼：<strong>1 點 、｜2 橫 一｜3 直 ｜｜4 撇 丿｜5 捺 ㄟ</strong>）。中國時代號分為 <code>1</code> 先秦上古、<code>2</code> 漢及三國、<code>3</code> 晉及南北朝、<code>4</code> 唐及五代、<code>5</code> 宋及遼金元、<code>6</code> 明、<code>7</code> 清、<code>8</code> 民國及現代（另設有日本、韓國、西洋時代表）。
+          </p>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-card-head">
+            <span class="index-num">取碼法 B · 如輔大圖書館等採用</span>
+            <span class="figure-tag">王雲五四角號碼法</span>
+          </div>
+          <h3 style="font-size: 1.25rem; margin-bottom: var(--space-sm);">字形四角取碼與西洋羅馬字母表</h3>
+          <p style="font-size: 0.9375rem;">
+            中文姓名依楷書字形四角取碼；<strong>西洋個人與團體著者不需譯成中文</strong>，逕依原名查「羅馬字母號碼表」取足 4 碼：雙名著者取姓氏前 2 碼＋雙名各自首字母各 1 碼（如 <code>Henry, O. B. → 0401</code>）；單名著者姓與名各取前兩字母 2 碼（如 <code>Monroe, Paul → 8010</code>）；4 字以上西洋機關團體取前 4 字首字母，3 字以內準用個人著者規則。
+          </p>
+        </article>
+      </div>
+
+      <!-- Interactive Shelving Logic Lab -->
+      <div class="shelving-lab">
+        <div class="ccl-header">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 700;">書架排架實戰模擬：三種常見的排架邏輯與例外</h3>
+            <p style="margin: var(--space-xs) 0 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+              切換下方三種情境，觀察書架上從左到右的真實排列順序。
+            </p>
+          </div>
+          <div class="btn-row" role="group" aria-label="選擇排架模擬情境">
+            <button type="button" class="btn btn-secondary" data-shelf="collision" aria-pressed="true" onclick="selectShelfScenario('collision')">情境 A：不同作者撞號（:2）</button>
+            <button type="button" class="btn btn-secondary" data-shelf="works" aria-pressed="false" onclick="selectShelfScenario('works')">情境 B：同作者多作品（-2）</button>
+            <button type="button" class="btn btn-secondary" data-shelf="biography" aria-pressed="false" onclick="selectShelfScenario('biography')">情境 C：傳記依被傳者取號</button>
+          </div>
+        </div>
+
+        <div id="biography-toggle-bar" style="display: none; margin-bottom: var(--space-sm);">
+          <span class="index-num" style="margin-right: var(--space-sm);">比較傳記取號方式：</span>
+          <div class="btn-row" style="display: inline-flex;">
+            <button type="button" class="btn btn-secondary" id="bio-mode-subject" aria-pressed="true" onclick="setBioMode('subject')">圖書館標準做法（依「被傳者」集中）</button>
+            <button type="button" class="btn btn-secondary" id="bio-mode-author" aria-pressed="false" onclick="setBioMode('author')">若誤依「作者」取號（資料會被拆散）</button>
+          </div>
+        </div>
+
+        <div class="shelf-visual">
+          <div class="shelf-books-row" id="shelf-books-row"></div>
+        </div>
+
+        <div class="shelving-explanation" id="shelving-explanation" aria-live="polite"></div>
+      </div>
+
+      <details class="inline-note">
+        <summary>為什麼同一套書有時全部排在一起，有時卻分在不同書架？（套書的四種編目方式）</summary>
+        <div class="details-body">
+          <p>圖書館處理 2 本以上組成的「套書」時，會依書名與主題一致性選擇以下四種編目策略：</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>編目方法</th>
+                  <th>分類與建檔方式</th>
+                  <th>對讀者找書的影響</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>套編</strong></td>
+                  <td>全套共同編製 1 筆書目紀錄，各冊條碼附於其下。</td>
+                  <td>常見於百科全書、字辭典、年鑑，整套同一索書號集中排架。</td>
+                </tr>
+                <tr>
+                  <td><strong>單編</strong></td>
+                  <td>各單冊題名或作者不同，為每一單冊個別建立書目紀錄與分類號。</td>
+                  <td>能查到精細的單冊書名與作者，但各冊可能依各自主題分在不同類架。</td>
+                </tr>
+                <tr>
+                  <td><strong>套分套編</strong></td>
+                  <td>整套給予一個涵蓋各冊的大分類號，且只編 1 筆書目紀錄（各冊題名寫在內容註）。</td>
+                  <td>整套排在同一處，目錄中僅呈現一筆總紀錄。</td>
+                </tr>
+                <tr>
+                  <td><strong>套分單編</strong></td>
+                  <td>分類時採涵蓋整套的<strong>大類號</strong>（集中排架），但記述編目採<strong>每冊獨立建檔</strong>（集叢名記於集叢項）。</td>
+                  <td>兼具「書架集中瀏覽不分散」與「單冊可獨立檢索」的雙重優點。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Section 04: CIP Knowledge & Application -->
+    <section id="sec-cip" class="narrative-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">04 · 預行編目（CIP）</span>
+          <span class="dossier-meta">新書版權頁上的知識導航儀</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading">翻開新書版權頁的「預行編目（CIP）」：一般讀者該怎麼用？</h2>
+      <p class="section-deck">出版品預行編目（Cataloging in Publication, CIP）是出版社在新書印行前，先送國家圖書館國際標準書號中心編目並印於版權頁的標準書目。</p>
+
+      <div class="editorial-split">
+        <div>
+          <p>
+            很多讀者翻書時會忽略版權頁上那塊密密麻麻的小方框，但它對一般民眾其實極為實用：當書名寫得詩意或抽象時，CIP 裡的<strong>建議分類號</strong>與<strong>標題（主題詞）</strong>，能在一秒鐘內告訴你這本書到底屬於哪個學科領域、在談什麼核心議題。
+          </p>
+          <p>
+            進圖書館想找類似主題的延伸閱讀時，只要記下喜歡那本書的 CIP 分類號，直接走到該區書架瀏覽，往往就能發現一整排相關著作。
+          </p>
+        </div>
+
+        <aside class="aside-box">
+          <div class="aside-title">CIP 對圖書館與出版業的雙重價值</div>
+          <ul class="aside-list">
+            <li><strong>對圖書館：</strong>提供新書選購參考，並作為<strong>抄錄編目（Copy Cataloging）</strong>依據，大幅縮短編目時程讓新書迅速上架。</li>
+            <li><strong>對出版業：</strong>統一書目規格、便於庫存與銷售統計，並透過新書預告提升發行能見度。</li>
+            <li><strong>對一般讀者：</strong>快速掌握全書主題、方便目錄查詢與挑書參考。</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- Interactive CIP Decoder -->
+      <div class="cip-lab">
+        <div class="ccl-header">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 700;">版權頁 CIP 互動解碼器</h3>
+            <p style="margin: var(--space-xs) 0 0; font-size: 0.9375rem; color: var(--on-surface-variant);">
+              點選模擬版權頁上的任一欄位，了解每個代碼（包含 CST 與 SHTB）代表的意義。
+            </p>
+          </div>
+          <span class="index-num">點擊欄位檢視解說</span>
+        </div>
+
+        <div class="cip-split">
+          <div class="cip-page-mock" aria-label="模擬國家圖書館出版品預行編目資料">
+            <div class="cip-box-header">國家圖書館出版品預行編目（CIP）資料</div>
+            <button type="button" class="cip-field-btn" data-cip="title" aria-pressed="true" onclick="selectCipField('title')">
+              <span class="cip-field-tag">欄位 01 · 書名與著者</span>
+              生死學十四講 ＝ Fourteen lessons of living with death ／ 余德慧，石佳儀作．
+            </button>
+            <button type="button" class="cip-field-btn" data-cip="pub" aria-pressed="false" onclick="selectCipField('pub')">
+              <span class="cip-field-tag">欄位 02 · 出版項與版次</span>
+              -- 臺北市 ： 心靈工坊文化出版 ； 臺北縣三重市 ： 大和書報總經銷， 2003[民92]
+            </button>
+            <button type="button" class="cip-field-btn" data-cip="isbn" aria-pressed="false" onclick="selectCipField('isbn')">
+              <span class="cip-field-tag">欄位 03 · 國際標準書號</span>
+              ISBN 978-957-28565-x-x（平裝）
+            </button>
+            <button type="button" class="cip-field-btn" data-cip="subject" aria-pressed="false" onclick="selectCipField('subject')">
+              <span class="cip-field-tag">欄位 04 · 主題詞與詞表代碼</span>
+              1. 生死學　2. 生命哲學（CST）／ 若為幼兒讀物則標註（SHTB）
+            </button>
+            <button type="button" class="cip-field-btn" data-cip="classno" aria-pressed="false" onclick="selectCipField('classno')">
+              <span class="cip-field-tag">欄位 05 · 建議分類號</span>
+              191.9　920xxxxx
+            </button>
+          </div>
+
+          <div class="cip-callout-panel" id="cip-callout-panel" aria-live="polite">
+            <span class="figure-tag" id="cip-info-tag">識別核心書目</span>
+            <h4 id="cip-info-title" style="font-size: 1.25rem; margin: var(--space-sm) 0;">正題名、並列題名與著者敘述</h4>
+            <p id="cip-info-desc" style="font-size: 0.9375rem;"></p>
+            <div class="inspector-rule-box" id="cip-info-tip" style="background: var(--surface-container-low);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practical Application: Culture Map vs Negotiation Map -->
+      <div class="mystery-box">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="index-num">CIP 查詢實戰應用</span>
+            <h3 style="font-size: 1.25rem; margin-top: var(--space-xs);">思考練習：《文化地圖》與《談判地圖》是同一本書嗎？</h3>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="toggleMysteryAnswer()" id="btn-mystery-toggle" aria-expanded="false">查看比對方法與解答</button>
+        </div>
+        <p style="margin-top: var(--space-sm); font-size: 0.9375rem;">
+          在書店或圖書館看到兩本譯名極為相似、甚至都談跨文化互動的書籍，如何靠 CIP 與全國新書資訊網快速查證它們是不是同一本書的不同改版？
+        </p>
+
+        <div class="mystery-grid">
+          <div class="book-compare-card">
+            <h4>查證步驟 01：比對作者與原文書名</h4>
+            <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin: 0;">
+              查看書名頁與 CIP 的「並列題名 / 原書名」與原作者（Author）。若原著與作者相同，可能是再版改名；若作者與原文書名完全不同，則為兩本獨立作品。
+            </p>
+          </div>
+          <div class="book-compare-card">
+            <h4>查證步驟 02：對照 ISBN 與分類主題詞</h4>
+            <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin: 0;">
+              透過國家圖書館「全國新書資訊網」或「全國圖書書目資訊網（NBINet）」輸入書名與 ISBN 查詢，就能立刻比對出版年份、版本附註與 CIP 分類號差異。
+            </p>
+          </div>
+        </div>
+
+        <div class="mystery-answer" id="mystery-answer" aria-live="polite">
+          <strong>實務查證關鍵：</strong>讀者常因為中文書名都帶有「地圖」系列感而混淆！透過翻閱版權頁 CIP 裡的<strong>原作者姓名、原書名譯註</strong>與 <strong>ISBN 編號</strong>，就能確認《文化地圖》（The Culture Map，探討跨文化商業溝通）與《談判地圖》（如不同作者或專門談判主題著作）是否為同一原著或同系列不同書；若是舊書新譯或改名再版，CIP 的附註欄與「全國新書資訊網」通常也會保留原書名或版次紀錄，避免重複購買或借錯版本。
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Interactive Quiz -->
+    <section id="sec-quiz" class="narrative-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">05 · 能力檢測</span>
+          <span class="dossier-meta">測看看你是否已經掌握找書密碼</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading">實戰小測驗：讀懂書標與 CIP 的四道關鍵題</h2>
+      <p class="section-deck">點選你認為正確的答案，系統會即時顯示規則解析。</p>
+
+      <div class="quiz-shell">
+        <div class="quiz-list" id="quiz-list"></div>
+        <div class="quiz-summary">
+          <div id="quiz-score-text" style="font-weight: 600;">目前作答進度：<span class="mono-num" id="quiz-progress">0 / 4</span> 題</div>
+          <button type="button" class="btn btn-secondary" onclick="resetQuiz()">重新作答</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources & Credits -->
+    <footer class="source-footer">
+      <div style="font-weight: 600; color: var(--on-surface); margin-bottom: var(--space-xs);">參考資料與課程依據</div>
+      <p style="max-width: none; margin: 0;">
+        本學習網站內容整理自教育部增置國小圖書教師輔導與教育訓練計畫《圖2-1-1 認識圖書的結構與功能》、《圖2-1-2 瞭解書籍的演變與發展》教材，輔仁大學圖書資訊學系曾品方老師《主題分析：中圖法原理》與《作者號與索書號的取號原則》授課講義，以及國家圖書館《中文圖書分類法》、國家圖書館首尾五筆著者號規則、輔仁大學圖書館採編組四角號碼取碼規則、全國新書資訊網與全國圖書書目資訊網（NBINet）相關編目說明。
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Data for Section 01: CCL 10 Classes
+    const cclClasses = {
+      '000': {
+        rhyme: `0呀0 林林總總是總類`,
+        title: `000 總類`,
+        desc: `涵蓋不專屬於單一學科的綜合性出版品，例如百科全書、一般性書目、圖書館學與資訊科學、普通期刊、普通叢書、新聞學與國學概論等。`,
+        example: `000 基本大綱 → 020 圖書館學 → 040 百科全書類`
+      },
+      '100': {
+        rhyme: `1呀1 一思一想是哲學`,
+        title: `100 哲學類`,
+        desc: `探討人類思考、思想史、邏輯學、倫理學、心理學與美學等領域；日常常見的「生死學」與「修身勵志」也多歸於本類。`,
+        example: `191.9 生死學（《生死學十四講》分類號）｜192.1 修身（勵志散文）`
+      },
+      '200': {
+        rhyme: `2呀2 神佛信仰是宗教`,
+        title: `200 宗教類`,
+        desc: `包含比較宗教學、佛教、道教、基督教、伊斯蘭教、神話與各民族民間信仰儀式等主題。`,
+        example: `200 宗教總論 → 220 佛教 → 240 基督教`
+      },
+      '300': {
+        rhyme: `3呀3 數學自然真科學`,
+        title: `300 科學類`,
+        desc: `涵蓋數學、天文學、物理學、化學、地球科學、生物學、植物學與動物學等基礎自然科學理論。`,
+        example: `310 數學 → 330 物理 → 360 生物學`
+      },
+      '400': {
+        rhyme: `4呀4 發明創造是應用`,
+        title: `400 應用科學類`,
+        desc: `將自然科學原理應用於生活與產業的學科，包含醫學、家政與飲食、農業、工程學、礦冶、化學工業與商業管理等。`,
+        example: `410 醫學（410.5 醫學期刊）｜440 工程學（440.05 工程學期刊）`
+      },
+      '500': {
+        rhyme: `5呀5 我交朋友是社會`,
+        title: `500 社會科學類`,
+        desc: `研究人類社會組織與互動關係，涵蓋統計、教育、禮俗、社會學、經濟、財政、政治、法律與軍事等領域。`,
+        example: `520 教育 → 550 經濟 → 569.833（金融貨幣相關細類範例）`
+      },
+      '600': {
+        rhyme: `6呀6 六朝古都在中國`,
+        title: `600 中國史地類`,
+        desc: `專門收錄中國通史、斷代史（含台灣史地依各館規範歸類）、中國地理、方志、考古與中國傳記等文獻。`,
+        example: `610 中國歷史（618 中國歷史叢書）｜628 民國史（628.08 叢書）`
+      },
+      '700': {
+        rhyme: `7呀7 七大奇景世界遊`,
+        title: `700 世界史地類`,
+        desc: `涵蓋世界通史、海洋史、亞洲各國史地（除中國外）、歐洲史地、美洲史地、旅遊指南與世界人物傳記。`,
+        example: `710 世界史地 → 730 亞洲史地 → 780 傳記總論及世界傳記`
+      },
+      '800': {
+        rhyme: `8呀8 才高八斗是文學`,
+        title: `800 語文類`,
+        desc: `包含語言文字學、各國文學理論與作品（詩詞、散文、小說、戲劇），亦依國家別細分各國文學。`,
+        example: `876 法國文學 → 876.57 法國小說 → 876.5708 法國小說叢書`
+      },
+      '900': {
+        rhyme: `9呀9 音樂藝術最長久`,
+        title: `900 藝術類`,
+        desc: `涵蓋音樂、建築藝術、雕塑、書畫、攝影、工藝美術、戲劇演出、舞蹈與休閒遊藝等創作領域。`,
+        example: `910 音樂 → 940 書畫 → 990 遊藝及休閒活動`
+      }
+    };
+
+    function selectCclClass(code) {
+      const data = cclClasses[code];
+      if (!data) return;
+
+      const btns = document.querySelectorAll('.ccl-btn');
+      btns.forEach(function (btn) {
+        const isTarget = btn.getAttribute('data-ccl') === code;
+        btn.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+      });
+
+      const rhymeEl = document.getElementById('ccl-rhyme');
+      const titleEl = document.getElementById('ccl-detail-title');
+      const descEl = document.getElementById('ccl-detail-desc');
+      const exEl = document.getElementById('ccl-detail-example');
+
+      if (rhymeEl) rhymeEl.textContent = data.rhyme;
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (exEl) exEl.textContent = data.example;
+    }
+
+    // Data for Section 02: Call Number Dissector
+    const callPresets = {
+      full: {
+        bookTitle: `參考工具書完整索書號示範`,
+        segments: [
+          {
+            id: `special`,
+            line: 1,
+            code: `R`,
+            layer: `特藏位置`,
+            name: `特藏號（Special Collection）`,
+            desc: `位於索書號最上方或最前方，用來區分不在一般開架書區的特殊資料，例如 R 代表參考書（Reference，通常限館內閱覽不外借），常見還有 M、P 等代碼。`,
+            rule: `查詢提示：看到特藏號時，請先看館內樓層圖或「特藏符號一覽表」，才不會在一般書架區空找！`,
+            isAux: false
+          },
+          {
+            id: `classno`,
+            line: 2,
+            code: `569.833`,
+            layer: `主題分類`,
+            name: `分類號（Classification Number）`,
+            desc: `依據《中文圖書分類法》判斷本書的主題門類。500 屬於社會科學類，小數點後的 833 則將主題進一步精細化；數字第三位與第四位之間必須加上圓點（.）。`,
+            rule: `排架邏輯：書架一定先比對「分類號」由小到大排序（例如 569.8 排在 569.833 前面）。`,
+            isAux: false
+          },
+          {
+            id: `author`,
+            line: 3,
+            code: `8654`,
+            layer: `同類書區分號`,
+            name: `作者號（Author Number）`,
+            desc: `當多本書擁有完全相同的分類號時，就用作者號來決定先後順序。通常是依著者姓名透過「首尾五筆檢字法」或「四角號碼法」換算出的數字碼。`,
+            rule: `特殊例外：若該書為「人物傳記」，作者號改依「被傳者（傳主）」取碼，讓同一個人的傳記排在一起。`,
+            isAux: false
+          },
+          {
+            id: `author-diff`,
+            line: 3,
+            code: `:2`,
+            layer: `同類書區分號`,
+            name: `作者區分號（冒號 ：）`,
+            desc: `當兩位「不同作者」在同一個分類號下，算出來的作者號剛好撞號時，第二位起會在作者號右側加上「:2」、「:3」區別。`,
+            rule: `排序注意：冒號後的數字採「自然數序」排列，即 :2, :3 ... :9, :10, :11，因此 :10 會排在 :2 的後面。`,
+            isAux: true
+          },
+          {
+            id: `work-diff`,
+            line: 3,
+            code: `-4`,
+            layer: `同類書區分號`,
+            name: `作品號（槓號 -）`,
+            desc: `當「同一位作者」在同一分類下寫了好幾本不同的書，第二本作品起會加上「-2」、「-3」、「-4」區分，讓同一作者的系列著作緊鄰排放。`,
+            rule: `符號辨識：冒號（:）代表「不同人撞號」，槓號（-）代表「同一人的不同書」，兩者可同時出現，如 8654:2-4。`,
+            isAux: true
+          },
+          {
+            id: `year`,
+            line: 4,
+            code: `2006`,
+            layer: `輔助區分號`,
+            name: `年代號 / 版次號（Year）`,
+            desc: `用來標示作品的出版年代、修訂版次，或內容具有年度序列性的出版品（如年鑑、統計報告）。`,
+            rule: `使用時機：同一本書有不同年代的修訂版時，透過年代號讓讀者一眼挑出最新年份版本。`,
+            isAux: true
+          },
+          {
+            id: `volume`,
+            line: 5,
+            code: `v.8`,
+            layer: `輔助區分號`,
+            name: `冊次號 / 卷次號（Volume）`,
+            desc: `英文 Volume 的縮寫，表示多冊套書中的第幾冊（本例為第 8 冊）；部分書標也會出現 pt.1（Part 1，第一部）。`,
+            rule: `排架順序：同一套書先排 v.1、v.2…依序排到 v.8。`,
+            isAux: true
+          },
+          {
+            id: `copy`,
+            line: 6,
+            code: `c.2`,
+            layer: `輔助區分號`,
+            name: `複本號 / 部次號（Copy）`,
+            desc: `英文 Copy 的縮寫。當圖書館採購了超過一本完全相同的書時，第二本複本會標示 c.2，第一本通常不標或視館務規範標 c.1。`,
+            rule: `借閱提示：看到架上某本顯示已外借，但目錄還有 c.2 在館內，代表還有複本可借！`,
+            isAux: true
+          }
+        ]
+      },
+      death: {
+        bookTitle: `《生死學十四講》余德慧、石佳儀作（2003）`,
+        segments: [
+          {
+            id: `classno`,
+            line: 1,
+            code: `191.9`,
+            layer: `主題分類`,
+            name: `分類號（生死學）`,
+            desc: `《中文圖書分類法》中，100 屬於哲學類，191.9 為生死學相關類目。這是依據本書探討生命與死亡哲學的主題內容所決定。`,
+            rule: `對應圖書館實例：此書在輔仁大學公博樓圖書館的實際分類號即為 191.9。`,
+            isAux: false
+          },
+          {
+            id: `author`,
+            line: 2,
+            code: `8025`,
+            layer: `同類書區分號`,
+            name: `四角號碼作者號（余德慧）`,
+            desc: `採用王雲五四角號碼法為第一作者「余德慧」取碼得到 8025，用來在 191.9 生死學書架上精準排序。`,
+            rule: `實務細節：雖然有兩位合著者，作者號通常依主要／第一位著者取碼。`,
+            isAux: false
+          },
+          {
+            id: `work-diff`,
+            line: 2,
+            code: `-4`,
+            layer: `同類書區分號`,
+            name: `作品號（同作者第 4 本同類書）`,
+            desc: `表示這是作者余德慧在 191.9 生死學分類下的第 4 本著作，藉此與他之前出版的同類書籍區隔開來。`,
+            rule: `槓號（-）後的數字同樣採自然數序排列：無作品號（第 1 本）→ -2 → -3 → -4。`,
+            isAux: true
+          }
+        ]
+      },
+      series: {
+        bookTitle: `民國史叢書套書分卷範例`,
+        segments: [
+          {
+            id: `classno`,
+            line: 1,
+            code: `628.08`,
+            layer: `主題分類＋附表複分`,
+            name: `分類號（民國史叢書）`,
+            desc: `628 是「民國史」，加上總論複分表的 08「叢書」，組合成 628.08，讓同一套歷史叢書全部集中在民國史書區。`,
+            rule: `組配記憶：複分號碼（08）不能單獨使用，必須接在主表類號（628）之後。`,
+            isAux: false
+          },
+          {
+            id: `author`,
+            line: 2,
+            code: `2854`,
+            layer: `同類書區分號`,
+            name: `作者號 / 編者號`,
+            desc: `代表該套叢書的主要著者或編纂者代碼，用於區分其他也歸在 628.08 的不同民國史叢書。`,
+            rule: `排架位置：同在 628.08 類目下，依作者號由小到大依序排列。`,
+            isAux: false
+          },
+          {
+            id: `volume`,
+            line: 3,
+            code: `v.8`,
+            layer: `輔助區分號`,
+            name: `冊次號（第 8 卷）`,
+            desc: `多卷大套書中，標明此冊屬於第 8 卷（Volume 8），避免各冊順序錯亂。`,
+            rule: `找書提醒：多冊套書請先在目錄確認想看哪一卷，再到架上核對 v. 編號。`,
+            isAux: true
+          },
+          {
+            id: `part`,
+            line: 4,
+            code: `pt.1`,
+            layer: `輔助區分號`,
+            name: `分部號（第 1 部）`,
+            desc: `英文 Part 1 的縮寫。當單一卷（v.8）內容過於龐大而再拆成上、下分冊時，就會加上 pt.1、pt.2 進一步細分。`,
+            rule: `層級關係：先比對 v.8，再依 pt.1 → pt.2 排列。`,
+            isAux: true
+          }
+        ]
+      }
+    };
+
+    let currentPresetKey = 'full';
+    let currentSegmentIndex = 0;
+
+    function loadCallPreset(presetKey) {
+      if (!callPresets[presetKey]) return;
+      currentPresetKey = presetKey;
+      currentSegmentIndex = 0;
+
+      const presetBtns = document.querySelectorAll('[data-preset]');
+      presetBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-preset') === presetKey ? 'true' : 'false');
+      });
+
+      renderCallDissector();
+    }
+
+    function selectCallSegment(idx) {
+      const preset = callPresets[currentPresetKey];
+      if (!preset || idx < 0 || idx >= preset.segments.length) return;
+      currentSegmentIndex = idx;
+      renderCallDissector();
+    }
+
+    function stepCallSegment(delta) {
+      const preset = callPresets[currentPresetKey];
+      if (!preset) return;
+      const next = currentSegmentIndex + delta;
+      if (next >= 0 && next < preset.segments.length) {
+        currentSegmentIndex = next;
+        renderCallDissector();
+      }
+    }
+
+    function renderCallDissector() {
+      const preset = callPresets[currentPresetKey];
+      if (!preset) return;
+
+      const titleEl = document.getElementById('spine-book-title');
+      const stickerContainer = document.getElementById('sticker-lines-container');
+      const pillsNav = document.getElementById('segment-pills-nav');
+      const prevBtn = document.getElementById('btn-prev-seg');
+      const nextBtn = document.getElementById('btn-next-seg');
+
+      if (titleEl) titleEl.textContent = preset.bookTitle;
+
+      // Group segments by sticker line
+      if (stickerContainer) {
+        stickerContainer.innerHTML = '';
+        const linesMap = {};
+        preset.segments.forEach(function (seg, idx) {
+          if (!linesMap[seg.line]) linesMap[seg.line] = [];
+          linesMap[seg.line].push({ seg: seg, idx: idx });
+        });
+
+        Object.keys(linesMap).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (lineNum) {
+          const lineDiv = document.createElement('div');
+          lineDiv.className = 'sticker-line';
+          linesMap[lineNum].forEach(function (item) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'seg-btn' + (item.seg.isAux ? ' is-aux' : '');
+            btn.textContent = item.seg.code;
+            btn.setAttribute('aria-pressed', item.idx === currentSegmentIndex ? 'true' : 'false');
+            btn.setAttribute('aria-label', item.seg.name + '：' + item.seg.code);
+            btn.onclick = function () { selectCallSegment(item.idx); };
+            lineDiv.appendChild(btn);
+          });
+          stickerContainer.appendChild(lineDiv);
+        });
+      }
+
+      if (pillsNav) {
+        pillsNav.innerHTML = '';
+        preset.segments.forEach(function (seg, idx) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'seg-pill';
+          pill.textContent = seg.code + ' · ' + seg.name.split('（')[0];
+          pill.setAttribute('aria-pressed', idx === currentSegmentIndex ? 'true' : 'false');
+          pill.onclick = function () { selectCallSegment(idx); };
+          pillsNav.appendChild(pill);
+        });
+      }
+
+      const activeSeg = preset.segments[currentSegmentIndex];
+      if (activeSeg) {
+        const inspCode = document.getElementById('insp-code');
+        const inspLayer = document.getElementById('insp-layer');
+        const inspName = document.getElementById('insp-name');
+        const inspDesc = document.getElementById('insp-desc');
+        const inspRule = document.getElementById('insp-rule');
+
+        if (inspCode) inspCode.textContent = activeSeg.code;
+        if (inspLayer) inspLayer.textContent = activeSeg.layer;
+        if (inspName) inspName.textContent = activeSeg.name;
+        if (inspDesc) inspDesc.textContent = activeSeg.desc;
+        if (inspRule) inspRule.textContent = activeSeg.rule;
+      }
+
+      if (prevBtn) prevBtn.disabled = currentSegmentIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentSegmentIndex >= preset.segments.length - 1;
+    }
+
+    // Data for Section 03: Shelving Logic Lab
+    let currentShelfScenario = 'collision';
+    let currentBioMode = 'subject';
+
+    const shelfScenarios = {
+      collision: {
+        books: [
+          {
+            order: `架位 1`,
+            title: `松下幸之助勵志散文`,
+            meta: `作者：松下幸之助（首尾五筆 8335）`,
+            line1: `192.1`,
+            line2: `8335`,
+            highlight: ``,
+            accent: ``
+          },
+          {
+            order: `架位 2`,
+            title: `馬爾騰勵志散文`,
+            meta: `作者：馬爾騰（同號 8335，加 :2）`,
+            line1: `192.1`,
+            line2: `8335`,
+            highlight: `:2`,
+            accent: `accent-2`
+          },
+          {
+            order: `架位 3（範例延伸）`,
+            title: `第十位同號著者作品`,
+            meta: `依自然數序 2, 3... 10 排列`,
+            line1: `192.1`,
+            line2: `8335`,
+            highlight: `:10`,
+            accent: `accent-3`
+          }
+        ],
+        explanation: `<strong>作者區分號（:）與自然數序原則：</strong>松下幸之助與馬爾騰的勵志散文同樣分入「192.1 修身」類，且以首尾五筆取碼都是「8335」。為免混雜，後入館的馬爾騰必須加上作者區分號「:2」。此外，區分號採「自然數序」而非文字排序，所以「:10」排在「:2」之後，不會跳到「:2」前面。`
+      },
+      works: {
+        books: [
+          {
+            order: `第 1 本入藏`,
+            title: `《創造自己的命運》`,
+            meta: `作者：松下幸之助`,
+            line1: `192.1`,
+            line2: `8335`,
+            highlight: ``,
+            accent: ``
+          },
+          {
+            order: `第 2 本入藏`,
+            title: `《路是無限的寬廣》`,
+            meta: `同作者第 2 本，加作品號 -2`,
+            line1: `192.1`,
+            line2: `8335`,
+            highlight: `-2`,
+            accent: `accent-2`
+          },
+          {
+            order: `第 3 本入藏`,
+            title: `《我的座右銘》`,
+            meta: `同作者第 3 本，加作品號 -3`,
+            line1: `192.1`,
+            line2: `8335`,
+            highlight: `-3`,
+            accent: `accent-3`
+          }
+        ],
+        explanation: `<strong>作品號（-）的集中原則：</strong>同一位作者（松下幸之助）在同一分類號（192.1）下有多本不同著作時，為了區別各書又保持它們緊鄰排放，第二本書起於作者號右側加上槓號「-2」、「-3」依序編排。`
+      },
+      biography: {
+        subject: {
+          books: [
+            {
+              order: `集中位置 1`,
+              title: `林徽音傳（甲作者著）`,
+              meta: `依被傳者「林徽音」取號＋研究者輔助號`,
+              line1: `782.886`,
+              line2: `4420`,
+              highlight: ` / 1012`,
+              accent: `accent-3`
+            },
+            {
+              order: `集中位置 2`,
+              title: `林徽音評傳（乙作者著）`,
+              meta: `依被傳者「林徽音」取號＋研究者輔助號`,
+              line1: `782.886`,
+              line2: `4420`,
+              highlight: ` / 3054`,
+              accent: `accent-3`
+            },
+            {
+              order: `集中位置 3`,
+              title: `林徽音的建築歲月（丙作者著）`,
+              meta: `依被傳者「林徽音」取號＋研究者輔助號`,
+              line1: `782.886`,
+              line2: `4420`,
+              highlight: ` / 7710`,
+              accent: `accent-3`
+            }
+          ],
+          explanation: `<strong>傳記集中原則（標準做法）：</strong>讀者找傳記通常是在找「某位人物」，而不是找「寫傳記的作者」。因此圖書館改依<strong>「被傳者（傳主）」</strong>取同類書區分號（例示碼 4420），再把不同「傳記作者（研究者）」的號碼寫在下一行作為<strong>輔助區分號</strong>，這樣同一位人物的所有傳記就能整齊集中排在一起！`
+        },
+        author: {
+          books: [
+            {
+              order: `分散各處 A`,
+              title: `林徽音傳（甲作者著）`,
+              meta: `若依作者甲取號（1012）`,
+              line1: `782.886`,
+              line2: `1012`,
+              highlight: `（分散）`,
+              accent: `accent-4`
+            },
+            {
+              order: `中間夾雜其他人物傳記`,
+              title: `其他完全不同人物的傳記…`,
+              meta: `作者號介於 1013–7709 之間`,
+              line1: `782.886`,
+              line2: `3500`,
+              highlight: `（非目標人物）`,
+              accent: ``
+            },
+            {
+              order: `分散各處 B`,
+              title: `林徽音的建築歲月（丙作者著）`,
+              meta: `若依作者丙取號（7710）`,
+              line1: `782.886`,
+              line2: `7710`,
+              highlight: `（分散）`,
+              accent: `accent-4`
+            }
+          ],
+          explanation: `<strong>若誤依傳記作者取號的後果：</strong>寫同一位歷史人物的不同作者，姓氏筆畫與時代各不相同，會導致同一個傳主的傳記被拆散在書架頭尾兩端，讀者必須跑遍整排書架才能找齊，這正是為何傳記必須例外改依「被傳者」取號的原因。`
+        }
+      }
+    };
+
+    function selectShelfScenario(scenario) {
+      if (!shelfScenarios[scenario]) return;
+      currentShelfScenario = scenario;
+
+      const btns = document.querySelectorAll('[data-shelf]');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-shelf') === scenario ? 'true' : 'false');
+      });
+
+      const bioToggle = document.getElementById('biography-toggle-bar');
+      if (bioToggle) {
+        bioToggle.style.display = scenario === 'biography' ? 'block' : 'none';
+      }
+
+      renderShelfScenario();
+    }
+
+    function setBioMode(mode) {
+      currentBioMode = mode;
+      const subjBtn = document.getElementById('bio-mode-subject');
+      const authBtn = document.getElementById('bio-mode-author');
+      if (subjBtn) subjBtn.setAttribute('aria-pressed', mode === 'subject' ? 'true' : 'false');
+      if (authBtn) authBtn.setAttribute('aria-pressed', mode === 'author' ? 'true' : 'false');
+      renderShelfScenario();
+    }
+
+    function renderShelfScenario() {
+      const container = document.getElementById('shelf-books-row');
+      const explainEl = document.getElementById('shelving-explanation');
+      if (!container || !explainEl) return;
+
+      const data = currentShelfScenario === 'biography'
+        ? shelfScenarios.biography[currentBioMode]
+        : shelfScenarios[currentShelfScenario];
+
+      container.innerHTML = '';
+      data.books.forEach(function (book) {
+        const card = document.createElement('div');
+        card.className = 'shelf-book' + (book.accent ? ' ' + book.accent : '');
+
+        const top = document.createElement('div');
+        const badge = document.createElement('div');
+        badge.className = 'shelf-order-badge';
+        badge.textContent = book.order;
+
+        const title = document.createElement('div');
+        title.className = 'shelf-book-title';
+        title.textContent = book.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'shelf-book-meta';
+        meta.textContent = book.meta;
+
+        top.appendChild(badge);
+        top.appendChild(title);
+        top.appendChild(meta);
+
+        const callBox = document.createElement('div');
+        callBox.className = 'shelf-call-box';
+        const l1 = document.createElement('div');
+        l1.textContent = book.line1;
+        const l2 = document.createElement('div');
+        l2.textContent = book.line2;
+        if (book.highlight) {
+          const span = document.createElement('span');
+          span.className = 'shelf-call-highlight';
+          span.textContent = book.highlight;
+          l2.appendChild(span);
+        }
+        callBox.appendChild(l1);
+        callBox.appendChild(l2);
+
+        card.appendChild(top);
+        card.appendChild(callBox);
+        container.appendChild(card);
+      });
+
+      explainEl.innerHTML = data.explanation;
+    }
+
+    // Data for Section 04: CIP Decoder
+    const cipFields = {
+      title: {
+        tag: `識別核心書目`,
+        title: `正題名、並列題名與著者敘述`,
+        desc: `標註本書的正式中文書名、外文並列書名（如有）及主要作者姓名。斜線「／」後方即為著者敘述。`,
+        tip: `讀者應用：確認書籍是否為中英對照或特定作者原著，避免被行銷副標或腰封誤導。`
+      },
+      pub: {
+        tag: `出版與版本資訊`,
+        title: `出版地、出版者與出版年份`,
+        desc: `記載書籍的出版地、出版社、經銷單位與西元／民國出版年份（有時附帶初版或修訂版次），是分辨新舊版本的重要依據。`,
+        tip: `讀者應用：檢索或引用文獻時，版權頁 CIP 裡的出版項是最標準的書目依據。`
+      },
+      isbn: {
+        tag: `全球唯一識別碼`,
+        title: `國際標準書號（ISBN）與裝訂形式`,
+        desc: `每一種出版品與不同裝訂版本（如平裝、精裝）都會配賦獨一無二的 ISBN，讓出版界與圖書館精準追蹤單一版本。`,
+        tip: `讀者應用：可在「全國新書資訊網」直接輸入 ISBN 查詢該書是否已有新書預告或館藏編目資料。`
+      },
+      subject: {
+        tag: `關鍵詞表與代碼`,
+        title: `主題詞與詞表來源代碼（CST / SHTB）`,
+        desc: `列出本書 1 至數個核心主題標目，後方括弧代表採用的標準主題詞表：CST 代表《中文主題詞表》（Chinese Subject Headings Table）；SHTB 代表《嬰幼兒圖書分齡主題表》（Subject Headings for Toddler Books）；早期 CIP 則可能無代碼。`,
+        tip: `讀者應用：不知道該用什麼關鍵字在圖書館系統搜尋類似書時，直接拿 CIP 的主題詞去搜尋最準確！`
+      },
+      classno: {
+        tag: `書架導航座標`,
+        title: `建議分類號與 CIP 登錄序號`,
+        desc: `左側數字（如 191.9）是國家圖書館建議的中圖法分類號；右側數字則為該筆預行編目資料在系統內的登錄流水號。`,
+        tip: `讀者應用：記下這個建議分類號，走進任何使用中圖法的圖書館，就能直接找到同類書所在的書架區！`
+      }
+    };
+
+    function selectCipField(fieldKey) {
+      const info = cipFields[fieldKey];
+      if (!info) return;
+
+      const btns = document.querySelectorAll('.cip-field-btn');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-cip') === fieldKey ? 'true' : 'false');
+      });
+
+      const tagEl = document.getElementById('cip-info-tag');
+      const titleEl = document.getElementById('cip-info-title');
+      const descEl = document.getElementById('cip-info-desc');
+      const tipEl = document.getElementById('cip-info-tip');
+
+      if (tagEl) tagEl.textContent = info.tag;
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+      if (tipEl) tipEl.textContent = info.tip;
+    }
+
+    function toggleMysteryAnswer() {
+      const ans = document.getElementById('mystery-answer');
+      const btn = document.getElementById('btn-mystery-toggle');
+      if (!ans || !btn) return;
+      const isVisible = ans.classList.toggle('is-visible');
+      btn.setAttribute('aria-expanded', isVisible ? 'true' : 'false');
+      btn.textContent = isVisible ? `收合比對方法與解答` : `查看比對方法與解答`;
+    }
+
+    // Data for Section 05: Quiz
+    const quizQuestions = [
+      {
+        q: `1. 看到一本書的索書號為「R 569.833 8654:2-4 v.8 c.2」，請問其中的「:2」與「c.2」分別代表什麼？`,
+        options: [
+          `:2 是作者區分號（同號不同人）；c.2 是複本號（第 2 本複本）`,
+          `:2 是第 2 冊；c.2 是第 2 版次`,
+          `:2 是同一作者第 2 本書；c.2 是參考書區代碼`
+        ],
+        correct: 0,
+        feedback: `正確！冒號（:）開頭是「作者區分號」，區分不同作者撞號；槓號（-）才是「作品號」；而 c.2（Copy 2）則是「複本號」（部次號）。`
+      },
+      {
+        q: `2. 在同一分類號下，有兩本書的索書號分別是「192.1 8335:2」與「192.1 8335:10」。在書架上從左到右排列時，哪一本排在前面？`,
+        options: [
+          `192.1 8335:10 排在前面（依字元首位 1 小於 2）`,
+          `192.1 8335:2 排在前面（依自然數序 2 小於 10）`,
+          `兩本隨機排放，不需按數字順序`
+        ],
+        correct: 1,
+        feedback: `正確！作者區分號與作品號的數字皆依「自然數序大小」（2, 3, 4 ... 10, 11）排列，因此 :2 排在 :10 的前面。`
+      },
+      {
+        q: `3. 想在圖書館找齊關於同一位歷史人物的所有傳記，館員通常是依據什麼原則來取「同類書區分號（作者號）」？`,
+        options: [
+          `依「寫傳記的作者」取號，讓同一作者的作品集中`,
+          `依「出版年份」取號，早出版的排前面`,
+          `改依「被傳者（傳主）」取號，並將傳記作者號碼置於下一行作輔助區分號`
+        ],
+        correct: 2,
+        feedback: `正確！為了避免同一人物的傳記因作者不同而被拆散在書架各處，傳記作品改按「被傳者」取同類書區分號，再把研究者（傳記作者）號碼放在下一行排序。`
+      },
+      {
+        q: `4. 翻開一本新書版權頁的預行編目（CIP）方框，若在主題詞後方看到標記「SHTB」，代表該主題詞是引用自哪一套規範？`,
+        options: [
+          `中文主題詞表（CST）`,
+          `嬰幼兒圖書分齡主題表（Subject Headings for Toddler Books）`,
+          `中文圖書分類法（CCL）複分表`
+        ],
+        correct: 1,
+        feedback: `正確！在國家圖書館 CIP 資料中，CST 為《中文主題詞表》，而 SHTB 則代表《嬰幼兒圖書分齡主題表》。`
+      }
+    ];
+
+    const quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      quizQuestions.forEach(function (item, qIdx) {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'quiz-item';
+
+        const qTitle = document.createElement('div');
+        qTitle.className = 'quiz-question';
+        qTitle.textContent = item.q;
+        qDiv.appendChild(qTitle);
+
+        const optsDiv = document.createElement('div');
+        optsDiv.className = 'quiz-options';
+
+        item.options.forEach(function (optText, optIdx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt-btn';
+          btn.textContent = optText;
+          btn.setAttribute('data-q', String(qIdx));
+          btn.setAttribute('data-opt', String(optIdx));
+          btn.onclick = function () { answerQuiz(qIdx, optIdx); };
+          optsDiv.appendChild(btn);
+        });
+
+        const fbDiv = document.createElement('div');
+        fbDiv.className = 'quiz-feedback';
+        fbDiv.id = 'quiz-fb-' + qIdx;
+        fbDiv.setAttribute('aria-live', 'polite');
+
+        qDiv.appendChild(optsDiv);
+        qDiv.appendChild(fbDiv);
+        container.appendChild(qDiv);
+      });
+
+      updateQuizProgress();
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      const item = quizQuestions[qIdx];
+      if (!item) return;
+      quizAnswers[qIdx] = optIdx;
+
+      const btns = document.querySelectorAll('[data-q="' + qIdx + '"]');
+      btns.forEach(function (btn) {
+        const btnOpt = Number(btn.getAttribute('data-opt'));
+        btn.classList.remove('is-correct', 'is-wrong');
+        if (btnOpt === item.correct) {
+          btn.classList.add('is-correct');
+        } else if (btnOpt === optIdx && optIdx !== item.correct) {
+          btn.classList.add('is-wrong');
+        }
+      });
+
+      const fb = document.getElementById('quiz-fb-' + qIdx);
+      if (fb) {
+        const isRight = optIdx === item.correct;
+        fb.className = 'quiz-feedback is-visible ' + (isRight ? 'correct' : 'wrong');
+        fb.textContent = (isRight ? '' : '再想一下：') + item.feedback;
+      }
+
+      updateQuizProgress();
+    }
+
+    function updateQuizProgress() {
+      const progEl = document.getElementById('quiz-progress');
+      const textEl = document.getElementById('quiz-score-text');
+      const answeredKeys = Object.keys(quizAnswers);
+      let correctCount = 0;
+      answeredKeys.forEach(function (k) {
+        if (quizAnswers[k] === quizQuestions[k].correct) correctCount += 1;
+      });
+      if (textEl) {
+        textEl.innerHTML = '目前作答進度：<span class="mono-num" id="quiz-progress">' + answeredKeys.length + ' / ' + quizQuestions.length + '</span> 題（答對 <span class="mono-num">' + correctCount + '</span> 題）';
+      } else if (progEl) {
+        progEl.textContent = answeredKeys.length + ' / ' + quizQuestions.length;
+      }
+    }
+
+    function resetQuiz() {
+      Object.keys(quizAnswers).forEach(function (k) { delete quizAnswers[k]; });
+      renderQuiz();
+    }
+
+    // Initialize interactive modules
+    (function init() {
+      selectCclClass('000');
+      loadCallPreset('full');
+      selectShelfScenario('collision');
+      selectCipField('title');
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
